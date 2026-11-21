@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useKitchenOrders, useUpdateOrderStatus, useDeleteOrder } from '../../hooks/useMenu';
 import { formatPrice } from '../../lib/utils';
-import type { OrderStatus } from '../../types/database';
+import type { OrderStatus, KitchenOrder, KitchenOrderItem } from '../../types/database';
 
 type KdsFilter = 'ACTIVAS' | 'NUEVOS' | 'EN_CURSO' | 'LISTOS' | 'HISTORIAL';
 
@@ -31,14 +31,14 @@ export const KitchenDisplaySystem: React.FC = () => {
   const [filter, setFilter] = useState<KdsFilter>('ACTIVAS');
 
   // Separar activas (nuevo, en_curso, listo) de archivadas (entregado)
-  const activeOrders = orders.filter((o) => o.status !== 'entregado');
-  const deliveredOrders = orders.filter((o) => o.status === 'entregado');
+  const activeOrders = orders.filter((o: KitchenOrder) => o.status !== 'entregado');
+  const deliveredOrders = orders.filter((o: KitchenOrder) => o.status === 'entregado');
 
-  const countNuevos = orders.filter((o) => o.status === 'nuevo').length;
-  const countEnCurso = orders.filter((o) => o.status === 'en_curso').length;
-  const countListos = orders.filter((o) => o.status === 'listo').length;
+  const countNuevos = orders.filter((o: KitchenOrder) => o.status === 'nuevo').length;
+  const countEnCurso = orders.filter((o: KitchenOrder) => o.status === 'en_curso').length;
+  const countListos = orders.filter((o: KitchenOrder) => o.status === 'listo').length;
 
-  const filteredOrders = orders.filter((o) => {
+  const filteredOrders = orders.filter((o: KitchenOrder) => {
     if (filter === 'ACTIVAS') return o.status !== 'entregado';
     if (filter === 'NUEVOS') return o.status === 'nuevo';
     if (filter === 'EN_CURSO') return o.status === 'en_curso';
@@ -157,7 +157,7 @@ export const KitchenDisplaySystem: React.FC = () => {
             const isEntregado = order.status === 'entregado';
             const isUrgent = isOrderUrgent(order.createdAt, order.status);
 
-            const statusBadgeConfig = {
+            const statusBadgeMap: Record<OrderStatus, { bg: string; dot: string; label: string }> = {
               nuevo: {
                 bg: 'bg-amber-50 text-amber-800 border-amber-200',
                 dot: 'bg-amber-500',
@@ -178,7 +178,9 @@ export const KitchenDisplaySystem: React.FC = () => {
                 dot: 'bg-stone-400',
                 label: 'Entregado / Archivado',
               },
-            }[order.status] || {
+            };
+
+            const statusBadgeConfig = statusBadgeMap[order.status] || {
               bg: 'bg-gray-100 text-gray-700 border-gray-200',
               dot: 'bg-gray-400',
               label: 'En proceso',
@@ -236,7 +238,7 @@ export const KitchenDisplaySystem: React.FC = () => {
 
                   {/* Lista de productos con scroll interno para que ninguna tarjeta descuadre la altura */}
                   <div className="py-3 max-h-[140px] overflow-y-auto no-scrollbar space-y-2.5">
-                    {order.items.map((item, idx) => (
+                    {order.items.map((item: KitchenOrderItem, idx: number) => (
                       <div key={idx} className="flex items-start gap-2.5">
                         <span className="font-mono text-xs font-extrabold text-[#1C3F32] bg-emerald-50/90 border border-emerald-100/80 w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-0.5">
                           {item.quantity}×

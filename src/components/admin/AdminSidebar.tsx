@@ -25,8 +25,17 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 }) => {
   const primaryMenuItems: { id: AdminSection; label: string; icon: React.ReactNode }[] = [
     {
+      id: 'pedidos',
+      label: 'Pedidos Online',
+      icon: (
+        <svg className="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+        </svg>
+      ),
+    },
+    {
       id: 'cocina',
-      label: 'Cocina',
+      label: 'Comandas Cocina',
       icon: (
         <svg className="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />

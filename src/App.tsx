@@ -4,15 +4,21 @@ import { useAuth } from './hooks/useAuth';
 import { useCategories, useDishes, useUpsertDish, useDeleteDish, useActiveClientOrder } from './hooks/useMenu';
 import { TopHeader } from './components/layout/TopHeader';
 import { HomeHero } from './components/menu/HomeHero';
+import { FeaturedDishes } from './components/menu/FeaturedDishes';
 import { DishCard } from './components/menu/DishCard';
 import { DishDetailModal } from './components/menu/DishDetailModal';
 import { CartDrawer } from './components/menu/CartDrawer';
+import { ClientAuthModal } from './components/auth/ClientAuthModal';
 import { OrderStatusBanner } from './components/menu/OrderStatusBanner';
+import { ContactSection } from './components/menu/ContactSection';
+import { Footer } from './components/layout/Footer';
+import { SecurityPolicyModal } from './components/menu/SecurityPolicyModal';
 import { FloatingBar } from './components/layout/FloatingBar';
 import { AdminLogin } from './components/admin/AdminLogin';
 import { AdminSidebar, type AdminSection } from './components/admin/AdminSidebar';
 import { KitchenDisplaySystem } from './components/admin/KitchenDisplaySystem';
 import { QrGenerator } from './components/admin/QrGenerator';
+import { OrdersTable } from './components/admin/OrdersTable';
 import { DishTable } from './components/admin/DishTable';
 import { DishEditModal } from './components/admin/DishEditModal';
 import type { Dish } from './types/database';
@@ -24,6 +30,8 @@ export default function App() {
     setSelectedDish,
     exchangeRate,
     setExchangeRate,
+    currency,
+    addItemToDiner,
     activeOrderId,
     activeOrder: storeActiveOrder,
     setActiveOrderId,
@@ -58,7 +66,7 @@ export default function App() {
     return window.location.pathname.startsWith('/admin');
   });
 
-  const [adminSection, setAdminSection] = useState<AdminSection>('cocina');
+  const [adminSection, setAdminSection] = useState<AdminSection>('pedidos');
 
   const { data: dbCategories = [], isLoading: isLoadingCategories } = useCategories();
   const { data: dbDishes = [], isLoading: isLoadingDishes } = useDishes({ onlyAvailable: false });
@@ -70,6 +78,7 @@ export default function App() {
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editingDish, setEditingDish] = useState<Dish | null>(null);
+  const [isSecurityOpen, setIsSecurityOpen] = useState(false);
 
   useEffect(() => {
     syncTableFromUrl();
@@ -223,9 +232,11 @@ export default function App() {
             </div>
           )}
 
+          {adminSection === 'pedidos' && <OrdersTable />}
+
           {adminSection === 'qr' && <QrGenerator />}
 
-          {['resumen', 'pedidos', 'promociones', 'sugerencias', 'apariencia'].includes(
+          {['resumen', 'promociones', 'sugerencias', 'apariencia'].includes(
             adminSection
           ) && (
             <div className="bg-white p-12 rounded-3xl border border-gray-100 text-center space-y-2">
@@ -243,16 +254,27 @@ export default function App() {
   }
 
   // ========================================================
-  // RUTA PÚBLICA (/): MENÚ CLIENTES
+  // RUTA PÚBLICA (/): MENÚ CLIENTES & TIENDA VIRTUAL
   // ========================================================
   return (
-    <div className="min-h-screen bg-[#FBFBF9] text-gray-900 pb-28">
-      <TopHeader />
+    <div className="min-h-screen bg-[#FBFBF9] text-gray-900 pb-20">
+      <TopHeader onOpenSecurity={() => setIsSecurityOpen(true)} />
 
-      <main className="max-w-md mx-auto">
+      <main className="max-w-4xl mx-auto px-4 space-y-6">
         <HomeHero onExplore={scrollToMenu} />
 
-        <section id="menu-catalog" className="px-4 pt-4">
+        {/* Sección de Platillos Destacados (Actividad 3) */}
+        <div id="destacados">
+          <FeaturedDishes
+            dishes={availableDishes}
+            currency={currency}
+            onSelectDish={(d) => setSelectedDish(d)}
+            onAddToCart={(d) => addItemToDiner(d)}
+          />
+        </div>
+
+        {/* Catálogo de Productos (Actividades 3 y 4) */}
+        <section id="menu-catalog" className="pt-2">
           <div className="flex items-center justify-between mb-4">
             <div className="flex gap-2 overflow-x-auto no-scrollbar py-1">
               {isLoadingCategories ? (
@@ -316,7 +338,7 @@ export default function App() {
           ) : (
             <div
               className={`grid gap-3.5 ${
-                isLargeView ? 'grid-cols-1' : 'grid-cols-2'
+                isLargeView ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'
               }`}
             >
               {currentCategoryDishes.map((dish) => (
@@ -331,12 +353,22 @@ export default function App() {
           )}
         </section>
 
+        {/* Sección de Información de Contacto (Actividad 3) */}
+        <ContactSection />
+
         <DishDetailModal
           dish={selectedDish}
           onClose={() => setSelectedDish(null)}
         />
 
         <CartDrawer />
+
+        <ClientAuthModal />
+
+        <SecurityPolicyModal
+          isOpen={isSecurityOpen}
+          onClose={() => setIsSecurityOpen(false)}
+        />
 
         <OrderStatusBanner order={activeOrder} />
 
@@ -346,6 +378,9 @@ export default function App() {
           hasActiveOrder={hasActiveOrder}
         />
       </main>
+
+      {/* Pie de página (Actividad 3) */}
+      <Footer onOpenSecurity={() => setIsSecurityOpen(true)} />
     </div>
   );
 }

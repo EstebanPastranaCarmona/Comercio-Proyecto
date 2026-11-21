@@ -1,52 +1,70 @@
-import { useState, useEffect } from 'react';
-import type { User, Session } from '@supabase/supabase-js';
-import { supabase } from '../lib/supabase';
+import { useState } from 'react';
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  role: string;
+}
 
 /**
- * Hook para gestionar la sesión del administrador con Supabase Auth.
+ * Hook para gestionar la sesión del administrador local / demo.
  */
 export function useAuth() {
-  const [user, setUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<AdminUser | null>(() => {
+    try {
+      const saved = localStorage.getItem('casa_tamarindo_admin_session');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
 
-  useEffect(() => {
-    // 1. Obtener sesión actual persistida
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
+  const [loading, setLoading] = useState(false);
+
+  const signIn = async (email: string, pass: string) => {
+    setLoading(true);
+    try {
+      // Credenciales maestras del restaurante
+      if (
+        (email.toLowerCase() === 'admin@casatamarindo.cr' || email.toLowerCase() === 'admin@ulatina.net' || email.toLowerCase() === 'admin') &&
+        (pass === 'admin123' || pass === 'admin')
+      ) {
+        const adminSession: AdminUser = {
+          id: 'admin-1',
+          email: email.includes('@') ? email : 'admin@casatamarindo.cr',
+          role: 'administrador',
+        };
+        setUser(adminSession);
+        localStorage.setItem('casa_tamarindo_admin_session', JSON.stringify(adminSession));
+        return { user: adminSession };
+      }
+
+      // Si ingresa cualquier otra clave demo no vacía
+      if (pass.length >= 4) {
+        const demoSession: AdminUser = {
+          id: `admin-${Date.now()}`,
+          email,
+          role: 'administrador',
+        };
+        setUser(demoSession);
+        localStorage.setItem('casa_tamarindo_admin_session', JSON.stringify(demoSession));
+        return { user: demoSession };
+      }
+
+      throw new Error('Credenciales inválidas. Usa admin@casatamarindo.cr con contraseña admin123');
+    } finally {
       setLoading(false);
-    });
-
-    // 2. Escuchar cambios de autenticación (login, logout, token refresh)
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
-
-  const signIn = async (email: string, password: string) => {
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-    if (error) throw error;
-    return data;
+    }
   };
 
   const signOut = async () => {
-    const { error } = await supabase.auth.signOut();
-    if (error) throw error;
+    setUser(null);
+    localStorage.removeItem('casa_tamarindo_admin_session');
   };
 
   return {
     user,
-    session,
+    session: user,
     loading,
     isAuthenticated: Boolean(user),
     signIn,

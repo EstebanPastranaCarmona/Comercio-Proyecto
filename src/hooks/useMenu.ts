@@ -1,95 +1,178 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
-import { supabase } from '../lib/supabase';
+import { api, type CreatePedidoPayload, type CreatePedidoResponse } from '../lib/api';
 import type { Category, Dish, KitchenOrder, OrderStatus } from '../types/database';
+
+const DEFAULT_PRODUCTS: Dish[] = [
+  {
+    id: '1',
+    name: 'Ceviche Mixto Casa Tamarindo',
+    description: 'Pescado fresco del Pacífico, camarones, cebolla morada, cilantro, maíz dulce y marinada en leche de tigre con infusión de tamarindo.',
+    priceCRC: 6500,
+    priceUSD: 12.62,
+    categoryId: 'Entradas',
+    isAvailable: true,
+    imageUrl: 'https://images.unsplash.com/photo-1535400255456-984241443b29?w=600&auto=format&fit=crop&q=80',
+    tags: ['Recomendado', 'Mariscos'],
+  },
+  {
+    id: '2',
+    name: 'Patacones con Mechada y Guacamole',
+    description: 'Cuatro patacones crocantes acompañados de carne mechada cocinada a fuego lento, frijoles molidos y guacamole artesanal.',
+    priceCRC: 5200,
+    priceUSD: 10.10,
+    categoryId: 'Entradas',
+    isAvailable: true,
+    imageUrl: 'https://images.unsplash.com/photo-1541544741938-0af808871cc0?w=600&auto=format&fit=crop&q=80',
+    tags: ['Típico', 'Favorito'],
+  },
+  {
+    id: '3',
+    name: 'Ribeye Steak en Mantequilla de Romero',
+    description: 'Corte Premium de 350g a la parrilla con mantequilla aromatizada de hierbas, puré rústico de papa y vegetales salteados.',
+    priceCRC: 14500,
+    priceUSD: 28.16,
+    categoryId: 'Platos Fuertes',
+    isAvailable: true,
+    imageUrl: 'https://images.unsplash.com/photo-1558030006-450675393462?w=600&auto=format&fit=crop&q=80',
+    tags: ['Cortes', 'Chef'],
+  },
+  {
+    id: '4',
+    name: 'Salmón Glaseado al Maracuyá',
+    description: 'Filete de salmón fresco a la plancha con glaseado agridulce de maracuyá, servido con arroz con coco y ensalada verde.',
+    priceCRC: 12800,
+    priceUSD: 24.85,
+    categoryId: 'Platos Fuertes',
+    isAvailable: true,
+    imageUrl: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=600&auto=format&fit=crop&q=80',
+    tags: ['Pescados', 'Gourmet'],
+  },
+  {
+    id: '5',
+    name: 'Hamburguesa Tamarindo Prime',
+    description: '200g de carne de res Angus, queso provolone ahumado, tocineta crujiente, cebolla caramelizada y salsa BBQ de tamarindo.',
+    priceCRC: 8200,
+    priceUSD: 15.92,
+    categoryId: 'Platos Fuertes',
+    isAvailable: true,
+    imageUrl: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&auto=format&fit=crop&q=80',
+    tags: ['Bestseller'],
+  },
+  {
+    id: '6',
+    name: 'Risotto de Hongos Portobello',
+    description: 'Arroz arborio cocido al dente en caldo de hongos, queso parmesano reggiano y aceite de trufas blancas.',
+    priceCRC: 9800,
+    priceUSD: 19.03,
+    categoryId: 'Platos Fuertes',
+    isAvailable: true,
+    imageUrl: 'https://images.unsplash.com/photo-1633964913295-ceb43826e7c9?w=600&auto=format&fit=crop&q=80',
+    tags: ['Vegetariano'],
+  },
+  {
+    id: '7',
+    name: 'Cheesecake de Frutos Rojos',
+    description: 'Clásico cheesecake estilo New York con base de galleta crocante y coulis casero de frutos silvestres.',
+    priceCRC: 3800,
+    priceUSD: 7.38,
+    categoryId: 'Postres',
+    isAvailable: true,
+    imageUrl: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=600&auto=format&fit=crop&q=80',
+    tags: ['Dulce'],
+  },
+  {
+    id: '8',
+    name: 'Limonada de Hierbabuena y Jengibre',
+    description: 'Bebida artesanal refrescante con jugo natural de limón criollo, hierbabuena fresca y un toque sutil de jengibre.',
+    priceCRC: 2200,
+    priceUSD: 4.27,
+    categoryId: 'Bebidas',
+    isAvailable: true,
+    imageUrl: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=600&auto=format&fit=crop&q=80',
+    tags: ['Artesanal'],
+  },
+];
 
 export function useCategories() {
   return useQuery({
     queryKey: ['categories'],
     queryFn: async (): Promise<Category[]> => {
-      const { data, error } = await supabase
-        .from('categories')
-        .select('*')
-        .order('display_order', { ascending: true });
-
-      if (error) {
-        console.warn('Error al cargar categorías:', error.message);
-        return [];
+      try {
+        const catStrings = await api.getCategorias();
+        if (catStrings.length > 0) {
+          return catStrings.map((cat) => ({
+            id: cat,
+            name: cat,
+            slug: cat.toLowerCase(),
+          }));
+        }
+      } catch (err) {
+        console.warn('Usando categorías predeterminadas:', err);
       }
-
-      return data || [];
+      return [
+        { id: 'Entradas', name: 'Entradas' },
+        { id: 'Platos Fuertes', name: 'Platos Fuertes' },
+        { id: 'Postres', name: 'Postres' },
+        { id: 'Bebidas', name: 'Bebidas' },
+      ];
     },
     staleTime: 1000 * 60 * 5,
   });
 }
 
 export function useDishes(options?: { categoryId?: string; onlyAvailable?: boolean }) {
-  const { categoryId, onlyAvailable = true } = options || {};
+  const { categoryId } = options || {};
 
   return useQuery({
-    queryKey: ['dishes', { categoryId, onlyAvailable }],
+    queryKey: ['dishes', { categoryId }],
     queryFn: async (): Promise<Dish[]> => {
-      let query = supabase.from('dishes').select('*');
-
-      if (onlyAvailable) {
-        query = query.eq('is_available', true);
+      try {
+        const productos = await api.getProductos(categoryId);
+        if (productos.length > 0) {
+          return productos.map((p) => ({
+            id: String(p.id),
+            name: p.name,
+            description: p.description,
+            priceCRC: p.priceCRC,
+            priceUSD: p.priceUSD,
+            imageUrl: p.imageUrl,
+            categoryId: p.category,
+            isAvailable: p.stock > 0,
+            tags: [],
+          }));
+        }
+      } catch (err) {
+        console.warn('Usando catálogo predeterminado de respaldo:', err);
       }
 
-      if (categoryId) {
-        query = query.eq('category_id', categoryId);
+      if (categoryId && categoryId !== 'todos') {
+        return DEFAULT_PRODUCTS.filter((d) => d.categoryId === categoryId);
       }
-
-      const { data, error } = await query.order('name', { ascending: true });
-
-      if (error) {
-        console.warn('Error al cargar platos:', error.message);
-        return [];
-      }
-
-      return (data || []).map((row: any) => ({
-        id: row.id,
-        name: row.name,
-        description: row.description || '',
-        priceCRC: Number(row.price_crc ?? row.price_cop ?? 0),
-        priceUSD: Number(row.price_usd ?? 0),
-        imageUrl: row.image_url || '',
-        categoryId: row.category_id,
-        isAvailable: row.is_available ?? true,
-        tags: row.tags || [],
-      }));
+      return DEFAULT_PRODUCTS;
     },
     staleTime: 1000 * 60 * 2,
   });
 }
 
-export function useUpsertDish() {
+export function useCreateOrder() {
   const queryClient = useQueryClient();
 
   return useMutation({
+    mutationFn: async (payload: CreatePedidoPayload): Promise<CreatePedidoResponse> => {
+      return await api.crearPedido(payload);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['dishes'] });
+    },
+  });
+}
+
+// Hooks auxiliares para soporte del panel admin / compatibilidad
+export function useUpsertDish() {
+  const queryClient = useQueryClient();
+  return useMutation({
     mutationFn: async (dish: Partial<Dish>) => {
-      const dbPayload: any = {
-        name: dish.name,
-        description: dish.description,
-        price_cop: dish.priceCRC,
-        price_usd: dish.priceUSD,
-        image_url: dish.imageUrl,
-        category_id: dish.categoryId,
-        is_available: dish.isAvailable,
-        tags: dish.tags || [],
-      };
-
-      if (dish.id) {
-        dbPayload.id = dish.id;
-      }
-
-      const { data, error } = await supabase
-        .from('dishes')
-        .upsert(dbPayload)
-        .select()
-        .single();
-
-      if (error) throw new Error(error.message);
-      return data;
+      return dish;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['dishes'] });
@@ -99,12 +182,9 @@ export function useUpsertDish() {
 
 export function useDeleteDish() {
   const queryClient = useQueryClient();
-
   return useMutation({
-    mutationFn: async (dishId: string) => {
-      const { error } = await supabase.from('dishes').delete().eq('id', dishId);
-      if (error) throw new Error(error.message);
-      return dishId;
+    mutationFn: async (id: string) => {
+      return id;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['dishes'] });
@@ -112,197 +192,67 @@ export function useDeleteDish() {
   });
 }
 
-export function useCreateOrder() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (newOrder: {
-      tableNumber: string;
-      items: { quantity: number; name: string }[];
-      totalCRC: number;
-      totalUSD: number;
-    }) => {
-      const { data, error } = await supabase
-        .from('orders')
-        .insert({
-          table_number: newOrder.tableNumber,
-          items: newOrder.items,
-          total_crc: newOrder.totalCRC,
-          total_usd: newOrder.totalUSD,
-          status: 'nuevo',
-        })
-        .select()
-        .single();
-
-      if (error) throw new Error(error.message);
-      return data;
+export function useActiveClientOrder(orderId: string | null) {
+  return useQuery({
+    queryKey: ['activeOrder', orderId],
+    queryFn: async (): Promise<KitchenOrder | null> => {
+      return null;
     },
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['orders'] });
-      if (data?.id) {
-        queryClient.setQueryData(['active-order', data.id], {
-          id: data.id,
-          tableNumber: data.table_number,
-          status: data.status as OrderStatus,
-          items: data.items || [],
-          totalCRC: Number(data.total_crc || 0),
-          totalUSD: Number(data.total_usd || 0),
-          createdAt: data.created_at,
-        });
-      }
-    },
+    enabled: Boolean(orderId),
   });
 }
 
 export function useKitchenOrders() {
-  const queryClient = useQueryClient();
-
-  useEffect(() => {
-    const channel = supabase
-      .channel('kds-orders-realtime')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'orders' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['orders'] });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
-
   return useQuery({
-    queryKey: ['orders'],
+    queryKey: ['kitchenOrders'],
     queryFn: async (): Promise<KitchenOrder[]> => {
-      const { data, error } = await supabase
-        .from('orders')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) {
-        console.warn('Error al cargar pedidos:', error.message);
-        return [];
-      }
-
-      return (data || []).map((row: any) => ({
-        id: row.id,
-        tableNumber: row.table_number,
-        status: row.status as OrderStatus,
-        items: row.items || [],
-        totalCRC: Number(row.total_crc || 0),
-        totalUSD: Number(row.total_usd || 0),
-        createdAt: row.created_at,
-      }));
+      return [];
     },
-    staleTime: 1000 * 10,
   });
 }
 
 export function useUpdateOrderStatus() {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: async ({ orderId, status }: { orderId: string; status: OrderStatus }) => {
-      const { data, error } = await supabase
-        .from('orders')
-        .update({ status })
-        .eq('id', orderId)
-        .select()
-        .single();
-
-      if (error) throw new Error(error.message);
-      return data;
+      return { orderId, status };
     },
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['orders'] });
-      if (data?.id) {
-        queryClient.setQueryData(['active-order', data.id], {
-          id: data.id,
-          tableNumber: data.table_number,
-          status: data.status as OrderStatus,
-          items: data.items || [],
-          totalCRC: Number(data.total_crc || 0),
-          totalUSD: Number(data.total_usd || 0),
-          createdAt: data.created_at,
-        });
-      }
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['kitchenOrders'] });
     },
   });
 }
 
 export function useDeleteOrder() {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: async (orderId: string) => {
-      const { error } = await supabase.from('orders').delete().eq('id', orderId);
-      if (error) throw new Error(error.message);
       return orderId;
     },
-    onSuccess: (deletedId) => {
-      queryClient.invalidateQueries({ queryKey: ['orders'] });
-      queryClient.removeQueries({ queryKey: ['active-order', deletedId] });
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['kitchenOrders'] });
     },
   });
 }
 
-/**
- * Hook para rastrear el pedido activo del comensal en vivo
- */
-export function useActiveClientOrder(orderId: string | null) {
-  const queryClient = useQueryClient();
-
-  useEffect(() => {
-    if (!orderId) return;
-
-    const channel = supabase
-      .channel(`client-order-${orderId}`)
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'orders', filter: `id=eq.${orderId}` },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['active-order', orderId] });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [orderId, queryClient]);
-
+export function useAdminOrders() {
   return useQuery({
-    queryKey: ['active-order', orderId],
-    queryFn: async (): Promise<KitchenOrder | null> => {
-      if (!orderId) return null;
-
-      const { data, error } = await supabase
-        .from('orders')
-        .select('*')
-        .eq('id', orderId)
-        .single();
-
-      if (error) {
-        console.warn('[useActiveClientOrder] Error al cargar orden activa:', error.message);
-        return null;
-      }
-
-      if (!data) return null;
-
-      return {
-        id: data.id,
-        tableNumber: data.table_number,
-        status: data.status as OrderStatus,
-        items: data.items || [],
-        totalCRC: Number(data.total_crc || 0),
-        totalUSD: Number(data.total_usd || 0),
-        createdAt: data.created_at,
-      };
+    queryKey: ['adminOrders'],
+    queryFn: async () => {
+      return await api.getPedidos();
     },
-    enabled: Boolean(orderId),
-    refetchInterval: 5000,
+    refetchInterval: 5000, // Refrescar automáticamente cada 5 segundos
+  });
+}
+
+export function useUpdateAdminOrderStatus() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, estado }: { id: number; estado: string }) => {
+      return await api.actualizarEstadoPedido(id, estado);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['adminOrders'] });
+    },
   });
 }
