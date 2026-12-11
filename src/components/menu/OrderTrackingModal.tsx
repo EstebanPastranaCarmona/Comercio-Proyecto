@@ -13,14 +13,18 @@ const STAGES = [
 ];
 
 export const OrderTrackingModal: React.FC = () => {
-  const { isTrackingOpen, setIsTrackingOpen, trackingCode, currency } = useMenuStore();
-  const { currentClient } = useClientAuth();
+  const { isTrackingOpen, setIsTrackingOpen, trackingCode, currency, exchangeRate } = useMenuStore();
+  const { currentClient, setIsAuthModalOpen } = useClientAuth();
   const { data: clientOrders = [] } = useClientOrders(currentClient?.id_cliente);
 
-  const [codeInput, setCodeInput] = useState(trackingCode || 'CT-00001');
+  const [codeInput, setCodeInput] = useState('');
   const [trackedOrder, setTrackedOrder] = useState<AdminPedido | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const rate = exchangeRate || 515;
+  const formatDisplayAmount = (crc: number) =>
+    formatPrice(currency === 'CRC' ? crc : Number((crc / rate).toFixed(2)), currency);
 
   const fetchOrder = async (code: string) => {
     if (!code.trim()) return;
@@ -38,12 +42,22 @@ export const OrderTrackingModal: React.FC = () => {
   };
 
   useEffect(() => {
-    if (isTrackingOpen) {
-      const targetCode = trackingCode || clientOrders[0]?.numeroPedido || 'CT-00001';
+    if (!isTrackingOpen) return;
+
+    const targetCode = trackingCode || (currentClient ? clientOrders[0]?.numeroPedido : '') || '';
+    if (targetCode) {
       setCodeInput(targetCode);
       fetchOrder(targetCode);
+    } else {
+      setCodeInput('');
+      setTrackedOrder(null);
+      setError(null);
     }
-  }, [isTrackingOpen, trackingCode]);
+  }, [isTrackingOpen, trackingCode, currentClient, clientOrders]);
+
+  const handleClose = () => {
+    setIsTrackingOpen(false, '');
+  };
 
   if (!isTrackingOpen) return null;
 
@@ -53,7 +67,11 @@ export const OrderTrackingModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="relative w-full max-w-xl bg-white rounded-3xl max-h-[88dvh] overflow-hidden shadow-2xl flex flex-col border border-black/10">
+      <div
+        className="fixed inset-0"
+        onClick={handleClose}
+      />
+      <div className="relative z-10 w-full max-w-xl bg-white rounded-3xl max-h-[88dvh] overflow-hidden shadow-2xl flex flex-col border border-black/10">
         {/* Header */}
         <div className="p-5 pb-3 border-b border-gray-100 flex items-center justify-between bg-stone-50">
           <div>
@@ -65,8 +83,9 @@ export const OrderTrackingModal: React.FC = () => {
             </h3>
           </div>
           <button
-            onClick={() => setIsTrackingOpen(false)}
+            onClick={handleClose}
             className="w-8 h-8 rounded-full bg-gray-200/70 hover:bg-gray-300 flex items-center justify-center text-gray-600 transition-colors"
+            aria-label="Cerrar rastreo"
           >
             ✕
           </button>
@@ -86,13 +105,13 @@ export const OrderTrackingModal: React.FC = () => {
               type="text"
               value={codeInput}
               onChange={(e) => setCodeInput(e.target.value)}
-              placeholder="Ej: CT-00001"
+              placeholder="Ingresa tu código de pedido (ej: CT-00001)"
               className="flex-1 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#1C3F32]"
             />
             <button
               type="submit"
-              disabled={loading}
-              className="bg-[#1C3F32] hover:bg-[#142e25] text-white px-4 py-2.5 rounded-xl font-semibold text-xs shadow-sm"
+              disabled={loading || !codeInput.trim()}
+              className="bg-[#1C3F32] hover:bg-[#142e25] disabled:opacity-50 text-white px-4 py-2.5 rounded-xl font-semibold text-xs shadow-sm"
             >
               {loading ? 'Buscando...' : 'Rastrear'}
             </button>
@@ -132,6 +151,34 @@ export const OrderTrackingModal: React.FC = () => {
             </div>
           )}
 
+          {!trackedOrder && !loading && !error && (
+            <div className="bg-stone-50 rounded-2xl border border-black/[0.05] p-6 text-center space-y-3">
+              <div className="text-3xl">📦</div>
+              <div className="space-y-1">
+                <h4 className="font-serif text-base font-bold text-gray-900">
+                  {currentClient ? 'Aún no tienes pedidos registrados' : 'Consulta el estado de tu orden'}
+                </h4>
+                <p className="text-gray-500 text-xs max-w-sm mx-auto leading-relaxed">
+                  {currentClient
+                    ? 'Cuando realices una compra en la tienda, tus pedidos aparecerán aquí automáticamente o puedes rastrear cualquier código arriba.'
+                    : 'Escribe tu código de pedido (ej. CT-00001) en el buscador superior o inicia sesión para ver tus órdenes personales.'}
+                </p>
+              </div>
+              {!currentClient && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleClose();
+                    setIsAuthModalOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 bg-[#1C3F32] hover:bg-[#142e25] text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm"
+                >
+                  👤 Iniciar Sesión para Ver Mis Pedidos
+                </button>
+              )}
+            </div>
+          )}
+
           {trackedOrder && (
             <div className="space-y-4">
               {/* Cabecera del pedido encontrado */}
@@ -149,10 +196,7 @@ export const OrderTrackingModal: React.FC = () => {
                     Total
                   </span>
                   <span className="font-mono font-bold text-sm text-gray-900">
-                    {formatPrice(
-                      currency === 'CRC' ? trackedOrder.totalCRC : trackedOrder.totalUSD,
-                      currency
-                    )}
+                    {formatDisplayAmount(trackedOrder.totalCRC)}
                   </span>
                 </div>
               </div>
@@ -225,7 +269,7 @@ export const OrderTrackingModal: React.FC = () => {
                       <strong>{it.quantity}×</strong> {it.name}
                     </span>
                     <span className="font-mono">
-                      {formatPrice(it.priceCRC * it.quantity, 'CRC')}
+                      {formatDisplayAmount(it.priceCRC * it.quantity)}
                     </span>
                   </div>
                 ))}
