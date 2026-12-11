@@ -26,7 +26,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLogin, isLoading }) =>
     <div className="flex min-h-[75vh] items-center justify-center p-4">
       <Card className="w-full max-w-sm p-8 shadow-xl border border-black/[0.06] rounded-3xl bg-white">
         <div className="text-center mb-7">
-          <div className="mx-auto w-16 h-16 rounded-full overflow-hidden shadow-xs border border-black/10 shrink-0 bg-[#36432b] mb-4">
+          <div className="mx-auto w-16 h-16 rounded-full overflow-hidden shadow-sm border border-black/10 shrink-0 bg-[#36432b] mb-4">
             <img
               src="/logo.png"
               alt="Casa Tamarindo"

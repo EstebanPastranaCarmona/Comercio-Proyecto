@@ -23,10 +23,10 @@ export const FloatingBar: React.FC<FloatingBarProps> = ({
   };
 
   return (
-    <aside className="fixed bottom-5 right-5 z-40 pointer-events-auto" aria-label="Contacto directo">
+    <aside className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-30 pointer-events-auto" aria-label="Contacto directo">
       <button
         onClick={handleWhatsApp}
-        className="w-12 h-12 rounded-full bg-[#1C3F32] hover:bg-[#152e25] text-white flex items-center justify-center shadow-lg hover:shadow-xl transition-all duration-150 active:scale-95 border border-white/20"
+        className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#1C3F32] hover:bg-[#152e25] text-white flex items-center justify-center shadow-lg hover:shadow-xl transition-all duration-150 active:scale-95 border border-white/20"
         aria-label="Contactar por WhatsApp a Casa Tamarindo"
         title="WhatsApp Casa Tamarindo"
       >

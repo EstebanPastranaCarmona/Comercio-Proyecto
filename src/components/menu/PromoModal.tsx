@@ -20,7 +20,7 @@ export const PromoModal: React.FC<PromoModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
@@ -57,7 +57,7 @@ export const PromoModal: React.FC<PromoModalProps> = ({
                 </span>
               </div>
             )}
-            <span className="absolute top-2.5 left-2.5 bg-[#E9F1AC] text-gray-900 font-extrabold text-xs px-2 py-0.5 rounded-full shadow-xs">
+            <span className="absolute top-2.5 left-2.5 bg-[#E9F1AC] text-gray-900 font-extrabold text-xs px-2 py-0.5 rounded-full shadow-sm">
               {promo.badge}
             </span>
           </div>

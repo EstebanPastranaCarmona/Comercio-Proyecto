@@ -42,10 +42,10 @@ export const AdminDashboard: React.FC = () => {
       </div>
 
       {/* KPIs principales */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-3xl border border-black/[0.05] shadow-sm">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-black/[0.05] shadow-sm">
           <span className="text-[11px] text-gray-400 font-semibold block">Ingresos Acumulados</span>
-          <span className="font-mono text-2xl font-bold text-[#1C3F32] mt-1 block">
+          <span className="font-mono text-lg sm:text-2xl font-bold text-[#1C3F32] mt-1 block">
             {formatPrice(metrics.ventasTotalesCRC, 'CRC')}
           </span>
           <span className="text-[11px] text-gray-500 font-mono">
@@ -53,9 +53,9 @@ export const AdminDashboard: React.FC = () => {
           </span>
         </div>
 
-        <div className="bg-white p-5 rounded-3xl border border-black/[0.05] shadow-sm">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-black/[0.05] shadow-sm">
           <span className="text-[11px] text-gray-400 font-semibold block">Órdenes Procesadas</span>
-          <span className="font-mono text-2xl font-bold text-gray-900 mt-1 block">
+          <span className="font-mono text-lg sm:text-2xl font-bold text-gray-900 mt-1 block">
             {metrics.totalPedidos}
           </span>
           <span className="text-[11px] text-gray-500">
@@ -63,9 +63,9 @@ export const AdminDashboard: React.FC = () => {
           </span>
         </div>
 
-        <div className="bg-white p-5 rounded-3xl border border-black/[0.05] shadow-sm">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-black/[0.05] shadow-sm">
           <span className="text-[11px] text-gray-400 font-semibold block">Clientes Registrados</span>
-          <span className="font-mono text-2xl font-bold text-gray-900 mt-1 block">
+          <span className="font-mono text-lg sm:text-2xl font-bold text-gray-900 mt-1 block">
             {metrics.totalClientes}
           </span>
           <span className="text-[11px] text-emerald-700 font-medium">
@@ -73,9 +73,9 @@ export const AdminDashboard: React.FC = () => {
           </span>
         </div>
 
-        <div className="bg-white p-5 rounded-3xl border border-black/[0.05] shadow-sm">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-black/[0.05] shadow-sm">
           <span className="text-[11px] text-gray-400 font-semibold block">Catálogo & Soporte</span>
-          <span className="font-mono text-2xl font-bold text-gray-900 mt-1 block">
+          <span className="font-mono text-lg sm:text-2xl font-bold text-gray-900 mt-1 block">
             {metrics.totalProductos} platillos
           </span>
           <span className={`text-[11px] font-semibold ${metrics.consultasPendientes > 0 ? 'text-amber-600' : 'text-emerald-700'}`}>

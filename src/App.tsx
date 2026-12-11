@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useMenuStore } from './store/useMenuStore';
 import { useAuth } from './hooks/useAuth';
+import { useClientAuth } from './hooks/useClientAuth';
 import { useCategories, useDishes, useUpsertDish, useDeleteDish, useActiveClientOrder } from './hooks/useMenu';
 import { TopHeader } from './components/layout/TopHeader';
 import { HomeHero } from './components/menu/HomeHero';
@@ -39,7 +40,11 @@ export default function App() {
     activeOrder: storeActiveOrder,
     setActiveOrderId,
     setActiveOrder,
+    isCartOpen,
+    isTrackingOpen,
   } = useMenuStore();
+
+  const { isAuthModalOpen } = useClientAuth();
 
   const { data: remoteActiveOrder } = useActiveClientOrder(activeOrderId);
 
@@ -156,7 +161,7 @@ export default function App() {
     }
 
     return (
-      <div className="min-h-screen bg-[#FBFBF9] flex">
+      <div className="min-h-screen bg-[#FBFBF9] flex flex-col lg:flex-row">
         <AdminSidebar
           currentSection={adminSection}
           onSelectSection={setAdminSection}
@@ -164,7 +169,7 @@ export default function App() {
           onLogout={() => signOut()}
         />
 
-        <main className="flex-1 p-8 overflow-y-auto max-h-screen">
+        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 lg:overflow-y-auto lg:max-h-screen">
           {adminSection === 'resumen' && <AdminDashboard />}
           {adminSection === 'pedidos' && <OrdersTable />}
           {adminSection === 'cocina' && <KitchenDisplaySystem />}
@@ -173,12 +178,12 @@ export default function App() {
 
           {adminSection === 'carta' && (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-black/[0.05] shadow-sm">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-3xl border border-black/[0.05] shadow-sm">
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-widest text-[#1C3F32] block mb-1">
                     BACK-END DE APROVISIONAMIENTO E INVENTARIO
                   </span>
-                  <h2 className="font-serif text-3xl font-bold text-gray-900">
+                  <h2 className="font-serif text-2xl sm:text-3xl font-bold text-gray-900">
                     Catálogo y Existencias (SQLite)
                   </h2>
                   <p className="text-xs text-gray-500 mt-1">
@@ -186,7 +191,7 @@ export default function App() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <div className="flex items-center gap-2 bg-stone-50 border border-black/[0.06] px-3.5 py-2 rounded-2xl text-xs">
                     <span className="text-gray-500 font-medium">Tasa Casa: $1 =</span>
                     <span className="font-bold text-gray-900 font-mono">₡</span>
@@ -276,7 +281,7 @@ export default function App() {
         </section>
 
         {/* Platillos Destacados */}
-        <div id="destacados">
+        <div id="destacados" className="scroll-mt-20">
           <FeaturedDishes
             dishes={availableDishes}
             currency={currency}
@@ -286,12 +291,12 @@ export default function App() {
         </div>
 
         {/* Catálogo de Productos con Buscador y Categorías */}
-        <section id="menu-catalog" className="pt-2 space-y-4">
+        <section id="menu-catalog" className="scroll-mt-20 pt-2 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex gap-3 overflow-x-auto no-scrollbar py-1">
               <button
                 onClick={() => setSelectedCategory('Todos')}
-                className={`font-serif text-lg sm:text-xl font-bold transition-all px-1 whitespace-nowrap ${
+                className={`shrink-0 font-serif text-base sm:text-xl font-bold transition-all px-1 py-0.5 whitespace-nowrap ${
                   selectedCategory === 'Todos'
                     ? 'text-gray-900 border-b-2 border-gray-900'
                     : 'text-gray-400 hover:text-gray-600'
@@ -308,7 +313,7 @@ export default function App() {
                     <button
                       key={cat.id}
                       onClick={() => setSelectedCategory(cat.id)}
-                      className={`font-serif text-lg sm:text-xl font-bold transition-all px-1 capitalize whitespace-nowrap ${
+                      className={`shrink-0 font-serif text-base sm:text-xl font-bold transition-all px-1 py-0.5 capitalize whitespace-nowrap ${
                         isSelected
                           ? 'text-gray-900 border-b-2 border-gray-900'
                           : 'text-gray-400 hover:text-gray-600'
@@ -409,7 +414,14 @@ export default function App() {
         <FloatingBar
           isLargeView={isLargeView}
           onToggleLargeView={() => setIsLargeView(!isLargeView)}
-          hasActiveOrder={hasActiveOrder}
+          hasActiveOrder={
+            hasActiveOrder ||
+            isCartOpen ||
+            isTrackingOpen ||
+            isSecurityOpen ||
+            isAuthModalOpen ||
+            Boolean(selectedDish)
+          }
         />
       </main>
 

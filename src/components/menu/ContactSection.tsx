@@ -45,8 +45,8 @@ export const ContactSection: React.FC = () => {
   };
 
   return (
-    <section id="contacto" className="px-4 py-8 space-y-6">
-      <div className="bg-white rounded-3xl border border-black/[0.06] p-6 shadow-sm space-y-6">
+    <section id="contacto" className="scroll-mt-20 py-4 space-y-6">
+      <div className="bg-white rounded-3xl border border-black/[0.06] p-4 sm:p-6 shadow-sm space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
             <span className="text-[10px] font-bold uppercase tracking-widest text-[#1C3F32]">
@@ -59,14 +59,37 @@ export const ContactSection: React.FC = () => {
               Consulte nuestras zonas de entrega en Guanacaste o registre una consulta/reclamo asociado a su pedido.
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full self-start">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full self-start shrink-0">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             Cocina abierta 11:30 AM – 10:00 PM
           </span>
         </div>
 
-        {/* Tabla resumida de condiciones logísticas */}
-        <div className="overflow-x-auto rounded-2xl border border-black/[0.05]">
+        {/* Tarjetas móviles de cobertura logística (Android < sm) */}
+        <div className="sm:hidden space-y-2.5 text-xs">
+          {[
+            { zona: 'Zona 1: Playa Tamarindo Centro', resp: 'Flota Motorizada Casa Tamarindo', eta: '25 – 35 min', tarifa: '₡1,000' },
+            { zona: 'Zona 2: Playa Langosta y Villarreal', resp: 'Flota Motorizada Casa Tamarindo', eta: '35 – 45 min', tarifa: '₡1,500' },
+            { zona: 'Zona 3: Huacas y Reserva Conchal', resp: 'Mensajería Aliada Express', eta: '45 – 55 min', tarifa: '₡2,200' },
+            { zona: 'Retiro en Restaurante (Pick-up)', resp: 'Anfitrión en Barra Casa Tamarindo', eta: '15 – 20 min', tarifa: 'Gratis' },
+          ].map((z) => (
+            <div key={z.zona} className="p-3 bg-stone-50 rounded-2xl border border-black/[0.05] flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-bold text-gray-900 text-xs leading-snug">{z.zona}</p>
+                <p className="text-[11px] text-gray-500 mt-0.5">{z.resp} · ⏱ {z.eta}</p>
+              </div>
+              <span className={`font-mono font-bold text-xs shrink-0 px-2.5 py-1 rounded-lg bg-white border border-black/[0.05] ${z.tarifa === 'Gratis' ? 'text-emerald-700' : 'text-[#1C3F32]'}`}>
+                {z.tarifa}
+              </span>
+            </div>
+          ))}
+          <p className="text-[10px] text-emerald-700 font-semibold px-1">
+            🚚 Envío gratis en todas las zonas en pedidos iguales o mayores a ₡25,000.
+          </p>
+        </div>
+
+        {/* Tabla de condiciones logísticas (Tablet/Desktop sm+) */}
+        <div className="hidden sm:block overflow-x-auto rounded-2xl border border-black/[0.05]">
           <table className="min-w-full text-left text-xs">
             <thead className="bg-stone-50 text-[10px] uppercase tracking-wider text-gray-500">
               <tr>

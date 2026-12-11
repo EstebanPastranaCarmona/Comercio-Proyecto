@@ -43,7 +43,7 @@ export const Modal: React.FC<ModalProps> = ({
       {/* Dialog container */}
       <div
         className={cn(
-          'relative z-10 w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl transition-all',
+          'relative z-10 w-full max-w-lg rounded-2xl bg-white p-4 sm:p-6 shadow-xl transition-all max-h-[90dvh] overflow-y-auto',
           className
         )}
       >

@@ -59,7 +59,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </p>
             <button
               onClick={this.handleReset}
-              className="w-full bg-[#1C3F32] hover:bg-[#152e25] text-white py-3 px-4 rounded-xl text-xs font-semibold transition-all active:scale-95 shadow-xs"
+              className="w-full bg-[#1C3F32] hover:bg-[#152e25] text-white py-3 px-4 rounded-xl text-xs font-semibold transition-all active:scale-95 shadow-sm"
             >
               Recargar menú
             </button>

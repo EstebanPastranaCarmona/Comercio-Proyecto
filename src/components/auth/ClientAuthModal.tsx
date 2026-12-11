@@ -71,7 +71,7 @@ export const ClientAuthModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
       <div className="relative w-full max-w-md bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col border border-black/10">
         {/* Cabecera */}
         <div className="p-6 pb-4 bg-stone-50 border-b border-gray-100 flex items-center justify-between">

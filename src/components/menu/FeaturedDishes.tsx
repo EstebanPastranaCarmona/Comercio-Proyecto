@@ -20,8 +20,8 @@ export const FeaturedDishes: React.FC<FeaturedDishesProps> = ({
   if (featured.length === 0) return null;
 
   return (
-    <section className="px-4 py-6">
-      <div className="flex items-center justify-between mb-3.5">
+    <section className="py-4">
+      <div className="flex items-center justify-between gap-2 mb-3.5">
         <div>
           <span className="text-[10px] font-bold uppercase tracking-widest text-[#1C3F32]">
             RECOMENDACIONES DEL CHEF
@@ -30,7 +30,7 @@ export const FeaturedDishes: React.FC<FeaturedDishesProps> = ({
             Platillos Destacados
           </h2>
         </div>
-        <span className="text-xs text-gray-400 font-medium">Favoritos</span>
+        <span className="hidden sm:inline text-xs text-gray-400 font-medium">Favoritos</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -39,10 +39,10 @@ export const FeaturedDishes: React.FC<FeaturedDishesProps> = ({
           return (
             <div
               key={`featured-${dish.id}`}
-              className="group bg-white rounded-2xl border border-black/[0.06] overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+              className="group bg-white rounded-2xl border border-black/[0.06] overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
             >
               <div
-                className="relative h-36 bg-stone-100 overflow-hidden cursor-pointer"
+                className="relative h-40 sm:h-36 bg-stone-100 overflow-hidden cursor-pointer"
                 onClick={() => onSelectDish(dish)}
               >
                 {dish.imageUrl ? (
@@ -57,7 +57,7 @@ export const FeaturedDishes: React.FC<FeaturedDishesProps> = ({
                     CT
                   </div>
                 )}
-                <span className="absolute top-2 left-2 bg-[#1C3F32] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-xs">
+                <span className="absolute top-2 left-2 bg-[#1C3F32] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-sm">
                   Destacado
                 </span>
               </div>
@@ -81,7 +81,7 @@ export const FeaturedDishes: React.FC<FeaturedDishesProps> = ({
                   </span>
                   <button
                     onClick={() => onAddToCart(dish)}
-                    className="bg-[#1C3F32] hover:bg-[#142e25] text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-2xs active:scale-95 transition-all flex items-center gap-1.5"
+                    className="bg-[#1C3F32] hover:bg-[#142e25] text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-sm active:scale-95 transition-all flex items-center gap-1.5"
                   >
                     <span>+ Agregar</span>
                   </button>

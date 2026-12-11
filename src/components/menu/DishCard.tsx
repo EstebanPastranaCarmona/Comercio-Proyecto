@@ -46,15 +46,15 @@ export const DishCard: React.FC<DishCardProps> = ({ dish, isLargeView = false, o
           )}
 
           {outOfStock ? (
-            <span className="absolute top-2.5 left-2.5 bg-red-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-xs">
+            <span className="absolute top-2.5 left-2.5 bg-red-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-sm">
               Agotado
             </span>
           ) : lowStock ? (
-            <span className="absolute top-2.5 left-2.5 bg-amber-500 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-xs">
+            <span className="absolute top-2.5 left-2.5 bg-amber-500 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-sm">
               ¡Quedan {dish.stock}!
             </span>
           ) : (
-            <span className="absolute top-2.5 right-2.5 bg-white/90 backdrop-blur-sm text-[#1C3F32] text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-xs border border-black/[0.06]">
+            <span className="absolute top-2.5 right-2.5 bg-white/90 backdrop-blur-sm text-[#1C3F32] text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-sm border border-black/[0.06]">
               Stock: {dish.stock}
             </span>
           )}

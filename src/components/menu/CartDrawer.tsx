@@ -260,7 +260,7 @@ export const CartDrawer: React.FC = () => {
               ) : (
                 <div className="space-y-3">
                   {subtotalCRC < 25000 ? (
-                    <div className="bg-emerald-50 border border-emerald-200 text-[#1C3F32] p-2.5 rounded-xl text-[11px] flex items-center justify-between">
+                    <div className="bg-emerald-50 border border-emerald-200 text-[#1C3F32] p-2.5 rounded-xl text-[11px] flex flex-wrap items-center justify-between gap-1">
                       <span>🚚 Envío gratis en compras desde {formatPrice(displayAmount(25000), currency)}</span>
                       <span className="font-mono font-bold">
                         Faltan {formatPrice(displayAmount(25000 - subtotalCRC), currency)}
@@ -279,10 +279,10 @@ export const CartDrawer: React.FC = () => {
                     return (
                       <div
                         key={item.id}
-                        className="flex items-center justify-between gap-3 p-3 bg-stone-50 rounded-2xl border border-black/[0.04]"
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 bg-stone-50 rounded-2xl border border-black/[0.04]"
                       >
                         <div className="flex-1 min-w-0">
-                          <h4 className="font-semibold text-xs text-gray-900 truncate">
+                          <h4 className="font-semibold text-xs text-gray-900 leading-snug sm:truncate">
                             {item.name}
                           </h4>
                           <span className="text-[11px] text-gray-500 font-mono">
@@ -290,38 +290,40 @@ export const CartDrawer: React.FC = () => {
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center justify-between sm:justify-end gap-2 pt-1 sm:pt-0 border-t sm:border-t-0 border-gray-200/60">
                           <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden bg-white shadow-sm">
                             <button
                               onClick={() => removeItemQuantity(item.id)}
-                              className="px-2.5 py-1 text-gray-600 hover:bg-gray-100 font-bold text-xs"
+                              className="px-3 py-1.5 text-gray-600 hover:bg-gray-100 font-bold text-xs"
                               title="Disminuir"
                             >
                               -
                             </button>
-                            <span className="px-2 text-xs font-bold text-gray-900 min-w-6 text-center">
+                            <span className="px-2.5 text-xs font-bold text-gray-900 min-w-6 text-center">
                               {item.quantity}
                             </span>
                             <button
                               onClick={() => addItemQuantity(item.id)}
-                              className="px-2.5 py-1 text-gray-600 hover:bg-gray-100 font-bold text-xs"
+                              className="px-3 py-1.5 text-gray-600 hover:bg-gray-100 font-bold text-xs"
                               title="Aumentar"
                             >
                               +
                             </button>
                           </div>
 
-                          <span className="font-bold text-xs text-gray-900 min-w-16 text-right font-mono">
-                            {formatPrice(subtotalItem, currency)}
-                          </span>
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-xs text-gray-900 min-w-16 text-right font-mono">
+                              {formatPrice(subtotalItem, currency)}
+                            </span>
 
-                          <button
-                            onClick={() => handleRemoveCompletely(item.id)}
-                            className="text-gray-400 hover:text-red-500 text-xs p-1"
-                            title="Eliminar del carrito"
-                          >
-                            🗑️
-                          </button>
+                            <button
+                              onClick={() => handleRemoveCompletely(item.id)}
+                              className="text-gray-400 hover:text-red-500 text-xs p-1.5"
+                              title="Eliminar del carrito"
+                            >
+                              🗑️
+                            </button>
+                          </div>
                         </div>
                       </div>
                     );
@@ -331,7 +333,7 @@ export const CartDrawer: React.FC = () => {
             </div>
 
             {cart.length > 0 && (
-              <div className="p-5 border-t border-gray-100 bg-white space-y-4 shrink-0">
+              <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] border-t border-gray-100 bg-white space-y-4 shrink-0">
                 <div className="flex justify-between items-center text-xs text-gray-600">
                   <span>Subtotal productos (IVA incluido):</span>
                   <span className="font-mono font-semibold">{formatPrice(displayAmount(subtotalCRC), currency)}</span>
@@ -504,7 +506,7 @@ export const CartDrawer: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-5 border-t border-gray-100 bg-white flex gap-3 shrink-0">
+            <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] border-t border-gray-100 bg-white flex gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => setStep('cart')}
@@ -641,7 +643,7 @@ export const CartDrawer: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-5 border-t border-gray-100 bg-white flex gap-3 shrink-0">
+            <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] border-t border-gray-100 bg-white flex gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => setStep('client')}
@@ -746,7 +748,7 @@ export const CartDrawer: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-5 border-t border-gray-100 bg-white flex flex-wrap gap-2.5 shrink-0">
+            <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] border-t border-gray-100 bg-white flex flex-wrap gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={() => {

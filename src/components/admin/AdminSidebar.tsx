@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 export type AdminSection =
   | 'resumen'
@@ -21,6 +21,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   onGoToRestaurant,
   onLogout,
 }) => {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   const primaryMenuItems: { id: AdminSection; label: string; icon: React.ReactNode }[] = [
     {
       id: 'resumen',
@@ -78,25 +80,38 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     },
   ];
 
-  return (
-    <aside className="w-64 bg-white border-r border-black/[0.06] flex flex-col justify-between shrink-0 h-screen sticky top-0 p-5 shadow-xs">
+  const activeItem = primaryMenuItems.find((m) => m.id === currentSection);
+
+  const handleSelect = (id: AdminSection) => {
+    onSelectSection(id);
+    setMobileOpen(false);
+  };
+
+  const sidebarContent = (
+    <div className="flex flex-col justify-between h-full">
       <div>
-        <div className="flex items-center gap-3 mb-8 px-2">
-          <div className="w-11 h-11 rounded-full overflow-hidden shadow-sm border border-black/10 shrink-0 bg-[#1C3F32]">
-            <img
-              src="/logo.png"
-              alt="Casa Tamarindo"
-              className="w-full h-full object-cover"
-            />
+        <div className="flex items-center justify-between gap-3 mb-7 px-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-full overflow-hidden shadow-sm border border-black/10 shrink-0 bg-[#1C3F32]">
+              <img src="/logo.png" alt="Casa Tamarindo" className="w-full h-full object-cover" />
+            </div>
+            <div className="min-w-0">
+              <span className="font-serif text-lg font-bold tracking-tight text-gray-900 block leading-tight truncate">
+                Casa Tamarindo
+              </span>
+              <span className="text-[10px] text-[#1C3F32] font-bold uppercase tracking-wider block">
+                Back-End & Operación
+              </span>
+            </div>
           </div>
-          <div>
-            <span className="font-serif text-lg font-bold tracking-tight text-gray-900 block leading-tight">
-              Casa Tamarindo
-            </span>
-            <span className="text-[10px] text-[#1C3F32] font-bold uppercase tracking-wider block">
-              Back-End & Operación
-            </span>
-          </div>
+
+          <button
+            onClick={() => setMobileOpen(false)}
+            className="lg:hidden w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-gray-600 shrink-0"
+            aria-label="Cerrar menú admin"
+          >
+            ✕
+          </button>
         </div>
 
         <div className="space-y-1">
@@ -109,7 +124,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               return (
                 <button
                   key={item.id}
-                  onClick={() => onSelectSection(item.id)}
+                  onClick={() => handleSelect(item.id)}
                   className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all ${
                     isActive
                       ? 'bg-[#1C3F32] text-white shadow-sm'
@@ -117,9 +132,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <span className={isActive ? 'text-white' : 'text-gray-400'}>
-                      {item.icon}
-                    </span>
+                    <span className={isActive ? 'text-white' : 'text-gray-400'}>{item.icon}</span>
                     <span>{item.label}</span>
                   </div>
                 </button>
@@ -131,20 +144,83 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 
       <div className="pt-4 border-t border-gray-100 space-y-1">
         <button
-          onClick={onGoToRestaurant}
-          className="w-full text-left px-3.5 py-2 rounded-xl text-xs font-medium text-gray-600 hover:bg-stone-50 hover:text-gray-900 transition-colors flex items-center justify-between"
+          onClick={() => {
+            setMobileOpen(false);
+            onGoToRestaurant();
+          }}
+          className="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-medium text-gray-600 hover:bg-stone-50 hover:text-gray-900 transition-colors flex items-center justify-between"
         >
           <span>Ir al Store-Front</span>
           <span className="text-gray-400">↗</span>
         </button>
 
         <button
-          onClick={onLogout}
-          className="w-full text-left px-3.5 py-2 rounded-xl text-xs font-medium text-gray-400 hover:text-red-600 hover:bg-red-50/50 transition-colors"
+          onClick={() => {
+            setMobileOpen(false);
+            onLogout();
+          }}
+          className="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-medium text-gray-400 hover:text-red-600 hover:bg-red-50/50 transition-colors"
         >
           Cerrar sesión
         </button>
       </div>
-    </aside>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Barra superior móvil para /admin en Android */}
+      <div className="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-black/[0.06] px-4 py-2.5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-full overflow-hidden border border-black/10 shrink-0 bg-[#1C3F32]">
+            <img src="/logo.png" alt="Casa Tamarindo" className="w-full h-full object-cover" />
+          </div>
+          <div className="min-w-0">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#1C3F32] block leading-none">
+              Admin · Casa Tamarindo
+            </span>
+            <span className="font-serif text-sm font-bold text-gray-900 truncate block">
+              {activeItem?.label || 'Panel'}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={onGoToRestaurant}
+            className="px-2.5 py-1.5 rounded-xl bg-stone-100 text-[11px] font-semibold text-gray-700"
+          >
+            Tienda ↗
+          </button>
+          <button
+            onClick={() => setMobileOpen(true)}
+            className="w-9 h-9 rounded-xl bg-[#1C3F32] text-white flex items-center justify-center shadow-sm"
+            aria-label="Abrir menú admin"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      {/* Drawer móvil deslizable */}
+      {mobileOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+            onClick={() => setMobileOpen(false)}
+          />
+          <aside className="relative z-10 w-72 max-w-[85vw] bg-white h-full p-5 shadow-2xl overflow-y-auto">
+            {sidebarContent}
+          </aside>
+        </div>
+      )}
+
+      {/* Sidebar fijo en Desktop (lg+) */}
+      <aside className="hidden lg:flex w-64 bg-white border-r border-black/[0.06] flex-col justify-between shrink-0 h-screen sticky top-0 p-5 shadow-sm">
+        {sidebarContent}
+      </aside>
+    </>
   );
 };

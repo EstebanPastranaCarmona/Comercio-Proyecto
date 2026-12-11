@@ -100,7 +100,7 @@ export const KitchenDisplaySystem: React.FC = () => {
             return (
               <div
                 key={order.id}
-                className="bg-white rounded-3xl p-5 border border-black/[0.06] shadow-sm flex flex-col justify-between h-[360px]"
+                className="bg-white rounded-3xl p-5 border border-black/[0.06] shadow-sm flex flex-col justify-between min-h-[300px]"
               >
                 <div>
                   <div className="pb-3 border-b border-gray-100">

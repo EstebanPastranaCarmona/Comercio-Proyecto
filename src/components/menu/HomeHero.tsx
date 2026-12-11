@@ -12,9 +12,9 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
   subtitle = 'Cocina para compartir. Un buen plato, una buena conversación.',
 }) => {
   return (
-    <div className="w-full max-w-md mx-auto p-4">
+    <div className="w-full max-w-md mx-auto pt-3">
       {/* Tarjeta hero estática sin efectos de hover/zoom */}
-      <div className="relative rounded-3xl overflow-hidden bg-black text-white p-7 shadow-xl min-h-[400px] flex flex-col justify-between border border-white/10">
+      <div className="relative rounded-3xl overflow-hidden bg-black text-white p-6 sm:p-7 shadow-xl min-h-[360px] sm:min-h-[400px] flex flex-col justify-between border border-white/10">
         {/* Imagen estática de la fachada */}
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat pointer-events-none"

@@ -32,11 +32,11 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenSecurity }) => {
   ];
 
   return (
-    <header className="w-full bg-[#FBFBF9]/95 backdrop-blur-md border-b border-black/[0.05] px-4 py-2.5 sticky top-0 z-40">
+    <header className="w-full bg-[#FBFBF9]/95 backdrop-blur-md border-b border-black/[0.05] px-3 sm:px-4 py-2.5 sticky top-0 z-40">
       <div className="max-w-4xl mx-auto flex items-center justify-between gap-2">
         {/* Marca: Logo + Nombre */}
-        <a href="#" className="flex items-center gap-2.5 min-w-0 group">
-          <div className="w-10 h-10 rounded-full overflow-hidden shadow-sm border border-black/10 shrink-0 bg-[#1C3F32] p-0.5">
+        <a href="#" className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 group">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full overflow-hidden shadow-sm border border-black/10 shrink-0 bg-[#1C3F32] p-0.5">
             <img
               src="/logo.png"
               alt="Casa Tamarindo"
@@ -44,37 +44,37 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenSecurity }) => {
               loading="eager"
             />
           </div>
-          <div>
-            <span className="font-serif text-lg sm:text-xl font-bold tracking-tight text-gray-900 group-hover:text-[#1C3F32] transition-colors truncate block">
+          <div className="min-w-0 overflow-hidden">
+            <span className="font-serif text-base sm:text-xl font-bold tracking-tight text-gray-900 group-hover:text-[#1C3F32] transition-colors truncate block leading-tight">
               Casa Tamarindo
             </span>
-            <span className="text-[9px] uppercase tracking-widest text-[#1C3F32] font-bold block -mt-1">
+            <span className="text-[8px] sm:text-[9px] uppercase tracking-widest text-[#1C3F32] font-bold block truncate">
               Tienda Virtual · CR
             </span>
           </div>
         </a>
 
         {/* Menú de Navegación de Escritorio */}
-        <nav className="hidden md:flex items-center gap-4 text-xs font-semibold text-gray-600">
+        <nav className="hidden md:flex items-center gap-4 text-xs font-semibold text-gray-600 shrink-0">
           {navLinks.map((link) => (
             <a
               key={link.label}
               href={link.href}
-              className="hover:text-[#1C3F32] transition-colors"
+              className="hover:text-[#1C3F32] transition-colors whitespace-nowrap"
             >
               {link.label}
             </a>
           ))}
           <button
             onClick={() => setIsTrackingOpen(true)}
-            className="text-xs font-semibold text-gray-600 hover:text-[#1C3F32] transition-colors flex items-center gap-1"
+            className="text-xs font-semibold text-gray-600 hover:text-[#1C3F32] transition-colors flex items-center gap-1 whitespace-nowrap"
           >
             <span>📦 Mis Pedidos</span>
           </button>
           {onOpenSecurity && (
             <button
               onClick={onOpenSecurity}
-              className="text-xs font-semibold text-gray-600 hover:text-[#1C3F32] transition-colors flex items-center gap-1"
+              className="text-xs font-semibold text-gray-600 hover:text-[#1C3F32] transition-colors flex items-center gap-1 whitespace-nowrap"
             >
               <span>🔒 Seguridad</span>
             </button>
@@ -82,26 +82,27 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenSecurity }) => {
         </nav>
 
         {/* Acciones a la derecha */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Micro-badge de Moneda (CRC / USD) */}
           <button
             onClick={toggleCurrency}
-            className="h-9 px-3 rounded-xl bg-white border border-black/[0.08] text-xs font-semibold text-[#1C3F32] hover:bg-stone-50 active:scale-95 transition-all shadow-sm flex items-center justify-center select-none"
+            className="h-8 sm:h-9 px-2 sm:px-3 rounded-xl bg-white border border-black/[0.08] text-[11px] sm:text-xs font-semibold text-[#1C3F32] hover:bg-stone-50 active:scale-95 transition-all shadow-sm flex items-center justify-center select-none whitespace-nowrap"
             title="Tocar para cambiar entre Colones y Dólares"
           >
             <span>{currency === 'CRC' ? '₡ CRC' : '$ USD'}</span>
           </button>
 
-          {/* Botón Autenticación de Cliente */}
+          {/* Botón Autenticación de Cliente (compacto en Android) */}
           {currentClient ? (
-            <div className="flex items-center gap-1.5 bg-stone-100 border border-black/[0.06] rounded-xl px-2.5 py-1.5 text-xs">
-              <span className="font-semibold text-gray-800 truncate max-w-24 sm:max-w-32">
-                👤 {currentClient.nombre.split(' ')[0]}
+            <div className="flex items-center gap-1 bg-stone-100 border border-black/[0.06] rounded-xl px-2 py-1.5 h-8 sm:h-9 text-[11px] sm:text-xs">
+              <span className="font-semibold text-gray-800 truncate max-w-[54px] sm:max-w-32">
+                👤 <span className="hidden sm:inline">{currentClient.nombre.split(' ')[0]}</span>
               </span>
               <button
                 onClick={logout}
                 title="Cerrar sesión"
-                className="text-gray-400 hover:text-red-600 font-bold ml-1"
+                aria-label="Cerrar sesión"
+                className="text-gray-400 hover:text-red-600 font-bold"
               >
                 ✕
               </button>
@@ -109,16 +110,18 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenSecurity }) => {
           ) : (
             <button
               onClick={() => setIsAuthModalOpen(true)}
-              className="h-9 px-3 rounded-xl bg-white border border-black/[0.08] text-xs font-semibold text-gray-700 hover:text-[#1C3F32] hover:bg-stone-50 active:scale-95 transition-all shadow-sm flex items-center gap-1.5"
+              aria-label="Iniciar sesión o registrarse"
+              className="h-8 sm:h-9 px-2 sm:px-3 rounded-xl bg-white border border-black/[0.08] text-xs font-semibold text-gray-700 hover:text-[#1C3F32] hover:bg-stone-50 active:scale-95 transition-all shadow-sm flex items-center gap-1.5 whitespace-nowrap"
             >
-              <span>👤 Ingresar</span>
+              <span>👤</span>
+              <span className="hidden sm:inline">Ingresar</span>
             </button>
           )}
 
           {/* Botón Carrito */}
           <button
             onClick={() => setIsCartOpen(true)}
-            className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-[#1C3F32] text-white hover:bg-[#142e25] active:scale-95 transition-all shadow-sm"
+            className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#1C3F32] text-white hover:bg-[#142e25] active:scale-95 transition-all shadow-sm"
             aria-label="Abrir carrito"
             title="Ver carrito de compras"
           >
@@ -135,7 +138,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenSecurity }) => {
           {/* Botón Hamburguesa Móvil */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden flex items-center justify-center w-9 h-9 rounded-xl bg-white border border-black/[0.08] text-gray-700"
+            className="md:hidden flex items-center justify-center w-8 h-8 rounded-xl bg-white border border-black/[0.08] text-gray-700"
             aria-label="Menú móvil"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -151,11 +154,11 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenSecurity }) => {
 
       {/* Menú Desplegable Móvil */}
       {isMobileMenuOpen && (
-        <div className="md:hidden pt-3 pb-2 border-t border-black/[0.05] mt-2 space-y-1">
+        <div className="md:hidden pt-3 pb-2 border-t border-black/[0.05] mt-2 space-y-1 max-h-[75dvh] overflow-y-auto">
           {currentClient ? (
-            <div className="px-3 py-2 bg-emerald-50 rounded-lg text-xs font-semibold text-[#1C3F32] flex justify-between items-center">
-              <span>👤 Sesión: {currentClient.nombre}</span>
-              <button onClick={logout} className="text-red-500 font-bold text-[11px] underline">
+            <div className="px-3 py-2 bg-emerald-50 rounded-lg text-xs font-semibold text-[#1C3F32] flex justify-between items-center gap-2">
+              <span className="truncate">👤 Sesión: {currentClient.nombre}</span>
+              <button onClick={logout} className="text-red-500 font-bold text-[11px] underline shrink-0">
                 Salir
               </button>
             </div>
@@ -165,7 +168,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenSecurity }) => {
                 setIsMobileMenuOpen(false);
                 setIsAuthModalOpen(true);
               }}
-              className="w-full text-left px-3 py-2 rounded-lg text-xs font-bold text-[#1C3F32] bg-stone-100 hover:bg-stone-200"
+              className="w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-[#1C3F32] bg-stone-100 hover:bg-stone-200"
             >
               👤 Iniciar Sesión / Registrarse
             </button>
@@ -176,7 +179,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenSecurity }) => {
               key={link.label}
               href={link.href}
               onClick={() => setIsMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-lg text-xs font-semibold text-gray-700 hover:bg-stone-100"
+              className="block px-3 py-2.5 rounded-lg text-xs font-semibold text-gray-700 hover:bg-stone-100"
             >
               {link.label}
             </a>
@@ -187,7 +190,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenSecurity }) => {
               setIsMobileMenuOpen(false);
               setIsTrackingOpen(true);
             }}
-            className="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-gray-700 hover:bg-stone-100"
+            className="w-full text-left px-3 py-2.5 rounded-lg text-xs font-semibold text-gray-700 hover:bg-stone-100"
           >
             📦 Mis Pedidos y Rastreo
           </button>
@@ -198,7 +201,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenSecurity }) => {
                 setIsMobileMenuOpen(false);
                 onOpenSecurity();
               }}
-              className="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-[#1C3F32] hover:bg-emerald-50 flex items-center gap-1.5"
+              className="w-full text-left px-3 py-2.5 rounded-lg text-xs font-semibold text-[#1C3F32] hover:bg-emerald-50 flex items-center gap-1.5"
             >
               <span>🔒 Seguridad, Privacidad y Alcance</span>
             </button>
