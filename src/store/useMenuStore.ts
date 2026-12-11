@@ -22,10 +22,13 @@ interface MenuState {
   activeOrderId: string | null;
   activeOrder: KitchenOrder | null;
   isOrderModalOpen: boolean;
+  isTrackingOpen: boolean;
+  trackingCode: string;
 
   setActiveOrderId: (id: string | null) => void;
   setActiveOrder: (order: KitchenOrder | null) => void;
   setIsOrderModalOpen: (open: boolean) => void;
+  setIsTrackingOpen: (open: boolean, code?: string) => void;
 
   setCurrency: (c: Currency) => void;
   setLanguage: (l: Language) => void;
@@ -85,10 +88,17 @@ export const useMenuStore = create<MenuState>()(
       activeOrderId: null,
       activeOrder: null,
       isOrderModalOpen: false,
+      isTrackingOpen: false,
+      trackingCode: '',
 
       setActiveOrderId: (activeOrderId) => set({ activeOrderId }),
       setActiveOrder: (activeOrder) => set({ activeOrder }),
       setIsOrderModalOpen: (isOrderModalOpen) => set({ isOrderModalOpen }),
+      setIsTrackingOpen: (isTrackingOpen, code) =>
+        set((state) => ({
+          isTrackingOpen,
+          trackingCode: code !== undefined ? code : state.trackingCode,
+        })),
 
       setExchangeRate: (exchangeRate) => set({ exchangeRate }),
 

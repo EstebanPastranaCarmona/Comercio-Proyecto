@@ -19,11 +19,11 @@ export const DishTable: React.FC<DishTableProps> = ({
   onToggleAvailability,
 }) => {
   const getCategoryName = (catId: string) => {
-    return categories.find((c) => c.id === catId)?.name || 'Sin categoría';
+    return categories.find((c) => c.id === catId)?.name || catId || 'Sin categoría';
   };
 
   return (
-    <div className="overflow-x-auto rounded-3xl border border-black/[0.06] bg-white shadow-xs">
+    <div className="overflow-x-auto rounded-3xl border border-black/[0.06] bg-white shadow-sm">
       <table className="min-w-full divide-y divide-gray-100 text-left text-xs">
         <thead className="bg-[#FAF9F6] text-[10px] font-bold text-gray-400 uppercase tracking-wider">
           <tr>
@@ -31,14 +31,15 @@ export const DishTable: React.FC<DishTableProps> = ({
             <th className="px-4 py-3.5">Categoría</th>
             <th className="px-4 py-3.5 text-right font-mono">Precio (CRC)</th>
             <th className="px-4 py-3.5 text-right font-mono">Precio (USD)</th>
-            <th className="px-4 py-3.5 text-center">Disponibilidad</th>
+            <th className="px-4 py-3.5 text-center font-mono">Stock (uds)</th>
+            <th className="px-4 py-3.5 text-center">Estado</th>
             <th className="px-5 py-3.5 text-right">Acciones</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100">
           {dishes.length === 0 ? (
             <tr>
-              <td colSpan={6} className="px-5 py-12 text-center text-gray-400">
+              <td colSpan={7} className="px-5 py-12 text-center text-gray-400">
                 No hay platillos registrados aún en la carta.
               </td>
             </tr>
@@ -51,10 +52,9 @@ export const DishTable: React.FC<DishTableProps> = ({
                       <img
                         src={dish.imageUrl}
                         alt={dish.name}
-                        className="h-11 w-11 rounded-2xl object-cover bg-stone-100 shadow-2xs border border-black/[0.04]"
+                        className="h-11 w-11 rounded-2xl object-cover bg-stone-100 shadow-sm border border-black/[0.04]"
                       />
                     ) : (
-                      /* Icono SVG sobrio sin emojis */
                       <div className="h-11 w-11 rounded-2xl bg-stone-100 border border-black/[0.04] flex items-center justify-center text-stone-400">
                         <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
@@ -80,6 +80,19 @@ export const DishTable: React.FC<DishTableProps> = ({
                 <td className="px-4 py-3.5 font-semibold font-mono text-stone-600 text-right tabular-nums">
                   {formatPrice(dish.priceUSD, 'USD')}
                 </td>
+                <td className="px-4 py-3.5 text-center font-mono font-bold">
+                  <span
+                    className={`px-2.5 py-1 rounded-lg ${
+                      dish.stock <= 0
+                        ? 'bg-red-50 text-red-700'
+                        : dish.stock <= 10
+                        ? 'bg-amber-50 text-amber-800'
+                        : 'bg-stone-100 text-gray-800'
+                    }`}
+                  >
+                    {dish.stock}
+                  </span>
+                </td>
                 <td className="px-4 py-3.5 text-center">
                   <button
                     onClick={() => onToggleAvailability(dish)}
@@ -88,7 +101,7 @@ export const DishTable: React.FC<DishTableProps> = ({
                         ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                         : 'bg-stone-100 text-stone-500 border border-stone-200'
                     }`}
-                    title="Click para alternar disponibilidad"
+                    title="Click para alternar disponibilidad (stock 0 / 20)"
                   >
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
@@ -98,7 +111,7 @@ export const DishTable: React.FC<DishTableProps> = ({
                     {dish.isAvailable ? 'Disponible' : 'Agotado'}
                   </button>
                 </td>
-                <td className="px-5 py-3.5 text-right space-x-1.5">
+                <td className="px-5 py-3.5 text-right space-x-1.5 whitespace-nowrap">
                   <Button variant="outline" size="sm" onClick={() => onEdit(dish)}>
                     Editar
                   </Button>

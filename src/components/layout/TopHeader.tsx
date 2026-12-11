@@ -12,6 +12,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenSecurity }) => {
     setCurrency,
     getTotalItemsCount,
     setIsCartOpen,
+    setIsTrackingOpen,
   } = useMenuStore();
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -27,15 +28,15 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenSecurity }) => {
     { label: 'Inicio', href: '#' },
     { label: 'Destacados', href: '#destacados' },
     { label: 'Catálogo', href: '#menu-catalog' },
-    { label: 'Contacto', href: '#contacto' },
+    { label: 'Postventa', href: '#contacto' },
   ];
 
   return (
     <header className="w-full bg-[#FBFBF9]/95 backdrop-blur-md border-b border-black/[0.05] px-4 py-2.5 sticky top-0 z-40">
-      <div className="max-w-4xl mx-auto flex items-center justify-between">
+      <div className="max-w-4xl mx-auto flex items-center justify-between gap-2">
         {/* Marca: Logo + Nombre */}
         <a href="#" className="flex items-center gap-2.5 min-w-0 group">
-          <div className="w-10 h-10 rounded-full overflow-hidden shadow-2xs border border-black/10 shrink-0 bg-[#1C3F32] p-0.5">
+          <div className="w-10 h-10 rounded-full overflow-hidden shadow-sm border border-black/10 shrink-0 bg-[#1C3F32] p-0.5">
             <img
               src="/logo.png"
               alt="Casa Tamarindo"
@@ -48,13 +49,13 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenSecurity }) => {
               Casa Tamarindo
             </span>
             <span className="text-[9px] uppercase tracking-widest text-[#1C3F32] font-bold block -mt-1">
-              Tienda Virtual
+              Tienda Virtual · CR
             </span>
           </div>
         </a>
 
-        {/* Menú de Navegación de Escritorio (Actividad 3) */}
-        <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-gray-600">
+        {/* Menú de Navegación de Escritorio */}
+        <nav className="hidden md:flex items-center gap-4 text-xs font-semibold text-gray-600">
           {navLinks.map((link) => (
             <a
               key={link.label}
@@ -64,6 +65,12 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenSecurity }) => {
               {link.label}
             </a>
           ))}
+          <button
+            onClick={() => setIsTrackingOpen(true)}
+            className="text-xs font-semibold text-gray-600 hover:text-[#1C3F32] transition-colors flex items-center gap-1"
+          >
+            <span>📦 Mis Pedidos</span>
+          </button>
           {onOpenSecurity && (
             <button
               onClick={onOpenSecurity}
@@ -79,7 +86,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenSecurity }) => {
           {/* Micro-badge de Moneda (CRC / USD) */}
           <button
             onClick={toggleCurrency}
-            className="h-9 px-3 rounded-xl bg-white border border-black/[0.08] text-xs font-semibold text-[#1C3F32] hover:bg-stone-50 active:scale-95 transition-all shadow-2xs flex items-center justify-center select-none"
+            className="h-9 px-3 rounded-xl bg-white border border-black/[0.08] text-xs font-semibold text-[#1C3F32] hover:bg-stone-50 active:scale-95 transition-all shadow-sm flex items-center justify-center select-none"
             title="Tocar para cambiar entre Colones y Dólares"
           >
             <span>{currency === 'CRC' ? '₡ CRC' : '$ USD'}</span>
@@ -87,7 +94,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenSecurity }) => {
 
           {/* Botón Autenticación de Cliente */}
           {currentClient ? (
-            <div className="flex items-center gap-1.5 bg-stone-100 border border-black/[0.06] rounded-xl px-2.5 py-1 text-xs">
+            <div className="flex items-center gap-1.5 bg-stone-100 border border-black/[0.06] rounded-xl px-2.5 py-1.5 text-xs">
               <span className="font-semibold text-gray-800 truncate max-w-24 sm:max-w-32">
                 👤 {currentClient.nombre.split(' ')[0]}
               </span>
@@ -102,7 +109,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenSecurity }) => {
           ) : (
             <button
               onClick={() => setIsAuthModalOpen(true)}
-              className="h-9 px-3 rounded-xl bg-white border border-black/[0.08] text-xs font-semibold text-gray-700 hover:text-[#1C3F32] hover:bg-stone-50 active:scale-95 transition-all shadow-2xs flex items-center gap-1.5"
+              className="h-9 px-3 rounded-xl bg-white border border-black/[0.08] text-xs font-semibold text-gray-700 hover:text-[#1C3F32] hover:bg-stone-50 active:scale-95 transition-all shadow-sm flex items-center gap-1.5"
             >
               <span>👤 Ingresar</span>
             </button>
@@ -111,7 +118,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenSecurity }) => {
           {/* Botón Carrito */}
           <button
             onClick={() => setIsCartOpen(true)}
-            className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-[#1C3F32] text-white hover:bg-[#142e25] active:scale-95 transition-all shadow-2xs"
+            className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-[#1C3F32] text-white hover:bg-[#142e25] active:scale-95 transition-all shadow-sm"
             aria-label="Abrir carrito"
             title="Ver carrito de compras"
           >
@@ -119,7 +126,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenSecurity }) => {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
             </svg>
             {totalItems > 0 && (
-              <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-4.5 h-4.5 px-1 bg-amber-500 text-white text-[10px] font-bold rounded-full border-2 border-white">
+              <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 bg-amber-500 text-white text-[10px] font-bold rounded-full border-2 border-white">
                 {totalItems}
               </span>
             )}
@@ -174,6 +181,17 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenSecurity }) => {
               {link.label}
             </a>
           ))}
+
+          <button
+            onClick={() => {
+              setIsMobileMenuOpen(false);
+              setIsTrackingOpen(true);
+            }}
+            className="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-gray-700 hover:bg-stone-100"
+          >
+            📦 Mis Pedidos y Rastreo
+          </button>
+
           {onOpenSecurity && (
             <button
               onClick={() => {
@@ -182,7 +200,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenSecurity }) => {
               }}
               className="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-[#1C3F32] hover:bg-emerald-50 flex items-center gap-1.5"
             >
-              <span>🔒 Seguridad y Privacidad</span>
+              <span>🔒 Seguridad, Privacidad y Alcance</span>
             </button>
           )}
         </div>

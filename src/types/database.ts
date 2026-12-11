@@ -16,6 +16,7 @@ export interface Dish {
   imageUrl?: string;
   videoUrl?: string;
   categoryId: string;
+  stock: number;
   isAvailable: boolean;
   tags?: string[];
 }

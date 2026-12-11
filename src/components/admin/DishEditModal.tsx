@@ -29,8 +29,9 @@ export const DishEditModal: React.FC<DishEditModalProps> = ({
     name: '',
     description: '',
     priceCRC: 0,
+    stock: 25,
     imageUrl: '',
-    categoryId: '',
+    categoryId: 'Platos Fuertes',
     isAvailable: true,
   });
 
@@ -43,8 +44,9 @@ export const DishEditModal: React.FC<DishEditModalProps> = ({
         name: dish.name || '',
         description: dish.description || '',
         priceCRC: dish.priceCRC || 0,
+        stock: dish.stock ?? 25,
         imageUrl: dish.imageUrl || '',
-        categoryId: dish.categoryId || (categories[0]?.id ?? ''),
+        categoryId: dish.categoryId || (categories[0]?.id ?? 'Platos Fuertes'),
         isAvailable: dish.isAvailable ?? true,
       });
       setImagePreview(dish.imageUrl || '');
@@ -53,8 +55,9 @@ export const DishEditModal: React.FC<DishEditModalProps> = ({
         name: '',
         description: '',
         priceCRC: 0,
+        stock: 25,
         imageUrl: '',
-        categoryId: categories[0]?.id ?? '',
+        categoryId: categories[0]?.id ?? 'Platos Fuertes',
         isAvailable: true,
       });
       setImagePreview('');
@@ -69,13 +72,9 @@ export const DishEditModal: React.FC<DishEditModalProps> = ({
 
     try {
       setIsUploadingImage(true);
-      // Previsualización instantánea local
-      setImagePreview(URL.createObjectURL(file));
-
-      // Conversión automática a WebP y subida al bucket 'dishes'
-      const publicUrl = await uploadDishImage(file);
-      setFormData((prev) => ({ ...prev, imageUrl: publicUrl }));
-      setImagePreview(publicUrl);
+      const dataUrl = await uploadDishImage(file);
+      setFormData((prev) => ({ ...prev, imageUrl: dataUrl }));
+      setImagePreview(dataUrl);
     } catch (err: any) {
       alert(`Error al procesar la imagen: ${err?.message || 'Error desconocido'}`);
     } finally {
@@ -85,15 +84,17 @@ export const DishEditModal: React.FC<DishEditModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const stockFinal = formData.isAvailable ? Math.max(0, Number(formData.stock)) : 0;
     await onSave({
       ...(dish?.id ? { id: dish.id } : {}),
       name: formData.name,
       description: formData.description,
       priceCRC: Number(formData.priceCRC),
       priceUSD: calculatedUSD,
+      stock: stockFinal,
       imageUrl: formData.imageUrl,
       categoryId: formData.categoryId,
-      isAvailable: formData.isAvailable,
+      isAvailable: stockFinal > 0,
     });
   };
 
@@ -101,17 +102,17 @@ export const DishEditModal: React.FC<DishEditModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={dish ? 'Editar Platillo' : 'Nuevo Platillo'}
+      title={dish ? 'Editar Platillo e Inventario' : 'Nuevo Platillo'}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-semibold text-gray-700 mb-1">Nombre</label>
+          <label className="block text-xs font-semibold text-gray-700 mb-1">Nombre *</label>
           <input
             type="text"
             required
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            className="w-full rounded-2xl border border-gray-200 px-3.5 py-2 text-xs focus:border-brand-green focus:outline-none"
+            className="w-full rounded-2xl border border-gray-200 px-3.5 py-2 text-xs focus:border-[#1C3F32] focus:outline-none"
             placeholder="Ej: Casado con Carne en Salsa"
           />
         </div>
@@ -122,36 +123,51 @@ export const DishEditModal: React.FC<DishEditModalProps> = ({
             rows={2}
             value={formData.description}
             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-            className="w-full rounded-2xl border border-gray-200 px-3.5 py-2 text-xs focus:border-brand-green focus:outline-none"
+            className="w-full rounded-2xl border border-gray-200 px-3.5 py-2 text-xs focus:border-[#1C3F32] focus:outline-none"
             placeholder="Detalles, acompañamientos o ingredientes..."
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-3 gap-3">
           <div>
             <label className="block text-xs font-semibold text-gray-700 mb-1">
-              Precio en Colones (₡)
+              Precio (₡ CRC) *
             </label>
             <input
               type="number"
               required
               step="50"
-              min="0"
+              min="100"
               value={formData.priceCRC || ''}
               onChange={(e) => setFormData({ ...formData, priceCRC: parseFloat(e.target.value) || 0 })}
-              className="w-full rounded-2xl border border-gray-200 px-3.5 py-2 text-xs font-semibold text-gray-900"
-              placeholder="Ej: 4500"
+              className="w-full rounded-2xl border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-900"
             />
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-gray-500 mb-1">
-              Precio en Dólares (Auto)
+              USD (Auto)
             </label>
-            <div className="w-full rounded-2xl bg-gray-50 border border-gray-200 px-3.5 py-2 text-xs font-bold text-gray-700 flex items-center justify-between">
-              <span>{formatPrice(calculatedUSD, 'USD')}</span>
-              <span className="text-[10px] text-gray-400 font-normal">Tasa: ₡{exchangeRate}</span>
+            <div className="w-full rounded-2xl bg-gray-50 border border-gray-200 px-3 py-2 text-xs font-bold text-gray-700">
+              {formatPrice(calculatedUSD, 'USD')}
             </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-gray-700 mb-1">
+              Existencia (uds) *
+            </label>
+            <input
+              type="number"
+              required
+              min="0"
+              value={formData.stock}
+              onChange={(e) => {
+                const val = Math.max(0, parseInt(e.target.value, 10) || 0);
+                setFormData({ ...formData, stock: val, isAvailable: val > 0 });
+              }}
+              className="w-full rounded-2xl border border-gray-200 px-3 py-2 text-xs font-bold font-mono text-[#1C3F32]"
+            />
           </div>
         </div>
 
@@ -170,11 +186,20 @@ export const DishEditModal: React.FC<DishEditModalProps> = ({
           </select>
         </div>
 
-        {/* Zona de Subida de Fotos */}
         <div>
           <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-            Foto del platillo
+            Imagen del platillo (URL o archivo local WebP)
           </label>
+          <input
+            type="text"
+            value={formData.imageUrl}
+            onChange={(e) => {
+              setFormData({ ...formData, imageUrl: e.target.value });
+              setImagePreview(e.target.value);
+            }}
+            placeholder="https://images.unsplash.com/..."
+            className="w-full rounded-2xl border border-gray-200 px-3.5 py-2 text-xs mb-2 focus:border-[#1C3F32] focus:outline-none"
+          />
 
           <input
             type="file"
@@ -186,50 +211,24 @@ export const DishEditModal: React.FC<DishEditModalProps> = ({
 
           <div className="flex items-center gap-3">
             {imagePreview ? (
-              <div className="relative w-20 h-20 rounded-2xl overflow-hidden border border-gray-200 bg-gray-50 shrink-0 group">
-                <img
-                  src={imagePreview}
-                  alt="Vista previa"
-                  className="w-full h-full object-cover"
-                />
-                {isUploadingImage && (
-                  <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-[10px] text-white font-semibold">
-                    Subiendo...
-                  </div>
-                )}
+              <div className="w-16 h-16 rounded-2xl overflow-hidden border border-gray-200 bg-gray-50 shrink-0">
+                <img src={imagePreview} alt="Vista previa" className="w-full h-full object-cover" />
               </div>
             ) : (
-              <div className="w-20 h-20 rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50 flex items-center justify-center text-gray-300 shrink-0">
-                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
+              <div className="w-16 h-16 rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50 flex items-center justify-center text-gray-300 shrink-0 text-xs">
+                Sin foto
               </div>
             )}
 
-            <div className="flex-1">
-              <button
-                type="button"
-                disabled={isUploadingImage}
-                onClick={() => fileInputRef.current?.click()}
-                className="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 px-3.5 py-2 rounded-xl text-xs font-semibold shadow-2xs transition-all active:scale-95 disabled:opacity-50"
-              >
-                {isUploadingImage ? 'Subiendo...' : imagePreview ? 'Cambiar foto' : 'Subir foto'}
-              </button>
-            </div>
+            <button
+              type="button"
+              disabled={isUploadingImage}
+              onClick={() => fileInputRef.current?.click()}
+              className="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition-all"
+            >
+              {isUploadingImage ? 'Optimizando WebP...' : 'Subir archivo local'}
+            </button>
           </div>
-        </div>
-
-        <div className="flex items-center gap-2 pt-2">
-          <input
-            type="checkbox"
-            id="isAvailable"
-            checked={formData.isAvailable}
-            onChange={(e) => setFormData({ ...formData, isAvailable: e.target.checked })}
-            className="rounded border-gray-300 text-brand-green h-4 w-4"
-          />
-          <label htmlFor="isAvailable" className="text-xs text-gray-700 font-medium">
-            Platillo disponible en el menú
-          </label>
         </div>
 
         <div className="flex justify-end gap-2 pt-4 border-t border-gray-100">
@@ -243,7 +242,7 @@ export const DishEditModal: React.FC<DishEditModalProps> = ({
             isLoading={isLoading || isUploadingImage}
             className="bg-[#1C3F32] hover:bg-[#142e25] text-white"
           >
-            Guardar platillo
+            Guardar en SQLite
           </Button>
         </div>
       </form>
